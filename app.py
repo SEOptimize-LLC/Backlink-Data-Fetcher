@@ -8,21 +8,7 @@ and export the results in CSV and Excel formats.
 import streamlit as st
 from datetime import datetime
 
-from src.api.dataforseo_client import DataForSEOClient
-from src.services.backlink_analyzer import BacklinkAnalyzer
-from src.utils.file_handler import parse_file, get_file_info
-from src.utils.validator import (
-    validate_and_clean_urls,
-    estimate_api_cost,
-    get_url_preview
-)
-from src.utils.export_handler import (
-    generate_csv,
-    generate_excel,
-    format_data_for_export,
-    format_errors_for_export,
-    generate_summary_text
-)
+# Lazy imports - only load heavy libraries when needed
 from src.config.settings import (
     CSV_FILENAME,
     EXCEL_FILENAME,
@@ -64,6 +50,7 @@ if 'validation_results' not in st.session_state:
     st.session_state.validation_results = None
 
 
+@st.cache_resource
 def load_api_credentials():
     """Load DataForSEO API credentials from Streamlit secrets."""
     try:
@@ -75,6 +62,41 @@ def load_api_credentials():
         st.error(f"Error loading API credentials from secrets: {str(e)}")
         st.info("Please configure your DataForSEO credentials in Streamlit Cloud settings or local secrets.toml")
         st.stop()
+
+
+def get_file_handler():
+    """Lazy load file handler module."""
+    from src.utils.file_handler import parse_file, get_file_info
+    return parse_file, get_file_info
+
+
+def get_validator():
+    """Lazy load validator module."""
+    from src.utils.validator import (
+        validate_and_clean_urls,
+        estimate_api_cost,
+        get_url_preview
+    )
+    return validate_and_clean_urls, estimate_api_cost, get_url_preview
+
+
+def get_export_handler():
+    """Lazy load export handler module."""
+    from src.utils.export_handler import (
+        generate_csv,
+        generate_excel,
+        format_data_for_export,
+        format_errors_for_export,
+        generate_summary_text
+    )
+    return generate_csv, generate_excel, format_data_for_export, format_errors_for_export, generate_summary_text
+
+
+def get_api_components():
+    """Lazy load API client and analyzer."""
+    from src.api.dataforseo_client import DataForSEOClient
+    from src.services.backlink_analyzer import BacklinkAnalyzer
+    return DataForSEOClient, BacklinkAnalyzer
 
 
 def main():
@@ -128,6 +150,7 @@ def main():
 
     with col2:
         if uploaded_file:
+            parse_file, get_file_info = get_file_handler()
             file_info = get_file_info(uploaded_file)
             st.metric("File Name", file_info['name'])
             st.metric("File Size", f"{file_info['size'] / 1024:.2f} KB")
@@ -135,6 +158,10 @@ def main():
     # Process uploaded file
     if uploaded_file:
         st.divider()
+
+        # Lazy load file handler and validator
+        parse_file, _ = get_file_handler()
+        validate_and_clean_urls, estimate_api_cost, get_url_preview = get_validator()
 
         # Parse file
         try:
@@ -202,6 +229,9 @@ def main():
                 st.divider()
                 st.header("🚀 Processing")
 
+                # Lazy load API components only when needed
+                DataForSEOClient, BacklinkAnalyzer = get_api_components()
+
                 # Initialize API client and analyzer
                 api_client = DataForSEOClient(username, password)
                 analyzer = BacklinkAnalyzer(api_client)
@@ -248,6 +278,9 @@ def main():
     if st.session_state.processed_data is not None:
         st.divider()
         st.header("📊 Results")
+
+        # Lazy load export handler
+        generate_csv, generate_excel, format_data_for_export, format_errors_for_export, generate_summary_text = get_export_handler()
 
         # Summary
         results = st.session_state.processed_data
