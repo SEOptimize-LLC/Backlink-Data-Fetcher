@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init:*)",
+      "Bash(git remote add:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nInitial commit: Backlinks Profile Agent\n\nStreamlit app for fetching backlink data from DataForSEO API\n\nFeatures:\n- CSV/Excel file upload with URL parsing\n- URL validation, normalization, and duplicate removal\n- Cost estimation before processing\n- Smart processing: sequential \\(<2000\\) or batch \\(≥2000 URLs\\)\n- Real-time progress tracking with progress bar\n- Error handling with skip-and-continue approach\n- Dual export: CSV and Excel \\(with errors sheet\\)\n- Session state management \\(no reset on download\\)\n\nProject structure:\n- app.py: Main Streamlit application\n- src/api/: DataForSEO API client with rate limiting\n- src/services/: Business logic and orchestration\n- src/utils/: File handling, validation, export utilities\n- src/config/: Configuration settings\n- .streamlit/: Streamlit configuration and secrets template\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>\nEOF\n\\)\")"
+    ]
+  }
+}
